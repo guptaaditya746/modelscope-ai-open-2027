@@ -58,7 +58,7 @@ Share of prompt blocks found in the cache, mean of 10 traces. Best per row in bo
 ## Open work
 
 - Validate the frozen policy on a separately collected trace with different session histories. Measure the overhead and request latency before any deployment.
-- Confirm the task brief and the official latency harness with the organisers.
+- Registered for official topic 3.2 ([brief](https://msdo-aiht2027-desk.ms.show/3.2.html)): a CPU-only KV cache simulator whose hit rates must match a real SGLang server on held-out AgentX Weka traces, for `lru`, `slru`, `tlru` and `priority` at several cache sizes. Pass: mean absolute error at most 2 points and at most 5 in every cell. The current Mooncake study is groundwork, not a contest number. Stage one: closed-loop replayer plus LRU, matched against the server.
 
 ## Try it
 
