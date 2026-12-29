@@ -4,11 +4,19 @@
 
 **Question.** A chat server can keep earlier conversation turns in a cache (the KV cache) so it does not recompute them. With a fixed amount of cache memory, which rule for keeping and dropping entries saves the most work?
 
-**Answer so far.** Only a simulator on made-up traffic. Of three rules, the best one depends on the setting. **Admitting a block only on its second use** wins when the cache is small, for example 15.5% versus 11.8% of blocks reused with 64 returning users per tenant and 128 blocks. With 512 blocks, plain **LRU** ties or wins on average. Giving each tenant an equal share was never best on average, though it beat plain LRU when the cache was small.
+**Keep LRU as the default.** The bounded second-use rule improved token reuse by +2.742, +1.718, +1.214 percentage points on the full tool-agent trace at 128, 512 and 2,048 blocks respectively. After removing 10,938 requests with the same timestamp and input and output lengths as conversation requests, the changes were **+0.038, -0.105, -0.245 points**. The rule passed four of six required comparisons.
+
+[Capacity table](results/recorded.md) · [Protocol](docs/recorded.md) · [Policy rows](results/recorded.json) · [Collision checks](results/diagnostic.json)
+
+![Study results](docs/figures/recorded.svg)
+
+## Earlier synthetic replay
+
+Of three rules, the best one depends on the setting. **Admitting a block only on its second use** wins when the cache is small, for example 15.5% versus 11.8% of blocks reused with 64 returning users per tenant and 128 blocks. With 512 blocks, plain **LRU** ties or wins on average. Giving each tenant an equal share was never best on average, though it beat plain LRU when the cache was small.
 
 ![Cache hit rate per policy in four settings](docs/figures/replay.png)
 
-> **Read this first.** The traffic is synthetic and every block has the same size. No model runs and no latency is measured. The contest task is a provisional choice from the contest listing and has not been confirmed with the organisers.
+> **Scope.** The new replay uses recorded arrivals and anonymized prompt blocks. The earlier tenant demo uses generated traffic. Both measure simulated prefix reuse. End-to-end serving time and the contest evaluation remain open.
 
 ## How the replay works
 
@@ -43,11 +51,11 @@ Share of prompt blocks found in the cache, mean of 10 traces. Best per row in bo
 
 - **Admission can matter.** When the cache was tight, storing a block only on its second use added 1.2 to 3.7 points over plain LRU.
 - **Caps have side effects.** A quarter of the cache also caps how long a stored conversation can be, which may explain why equal shares lost at 512 blocks.
-- **Hit rate is not latency.** The real target is response time, which needs a real model and a recorded trace.
+- **Separate reuse from latency.** A cache simulator can count reusable blocks. A serving system also pays for lookup, memory movement and queueing.
 
 ## Open work
 
-- Limit the memory of the "seen before" table, and test prefix-aware admission on a recorded trace.
+- Validate the frozen policy on a separately collected trace with different session histories. Measure the overhead and request latency before any deployment.
 - Confirm the task brief and the official latency harness with the organisers.
 
 ## Try it
