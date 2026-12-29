@@ -1,5 +1,7 @@
 # ModelScope AI Open 2027
 
+**Interview prep:** [60-second pitch, questions, bugs to find and CV bullets](docs/interview.md)
+
 [Research guide](research/README.md) · [Paper draft](research/manuscript.md) · [Remote runs](research/REMOTE.md)
 
 **Question.** A chat server can keep earlier conversation turns in a cache (the KV cache) so it does not recompute them. With a fixed amount of cache memory, which rule for keeping and dropping entries saves the most work?
