@@ -1,5 +1,7 @@
 # ModelScope AI Open 2027
 
+[Research guide](research/README.md) · [Paper draft](research/manuscript.md) · [Remote runs](research/REMOTE.md)
+
 **Can a serving system reuse session history under a fixed cache budget?**
 
 Provisional problem choice from the contest listing. The CPU simulator treats each request as one equally sized cache block. It reports cache hits and misses. Real KV blocks also depend on prefix identity and model configuration.

@@ -1,0 +1,15 @@
+{
+  "project": "modelscope-ai-open-2027",
+  "title": "Session-aware inference",
+  "parameter": "reuse horizon in seconds",
+  "grid": [
+    10,
+    60,
+    300
+  ],
+  "metric": "p95 time to first token in ms",
+  "direction": "min",
+  "group": "independent workload trace",
+  "baseline": "least recently used eviction",
+  "candidate": "expected saved prefill per byte"
+}
