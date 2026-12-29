@@ -9,3 +9,7 @@ Select one horizon by the largest arithmetic mean improvement over LRU across th
 ## Input audit amendment before the first timing or hit-rate run
 
 The released files share 10,937 tuples of timestamp, input length and output length (multiset intersection). The anonymous hash dictionaries differ between files. Keep the primary full-file comparison and repeat it after excluding every tool-agent request whose triple occurs in conversation. Apply the exclusion before splitting, assigning identifiers or warming the cache. Report retained counts. Even this stricter panel can share unseen session history. Reserve the synthetic file as a separate domain. Use the same frozen policy and require all-capacity improvements on the filtered panel as well before recommending adoption.
+
+## Smoke failure and repair
+
+The first development attempt stopped at the missing-ancestor assertion before horizon selection. Inserting a parent first left it older than its child when both were accessed in one request. A later unrelated insertion could evict the ancestor and leave the child. Both policies now resolve hits before admission, protect the resident prefix and order ties by making the parent more recent than the child. Thus the oldest item is always a leaf. The regression sequence is (a,b), (c), (a,b) with two slots. The last request must recover exactly one block. The independent single-root test and paired studies use the corrected implementation.
