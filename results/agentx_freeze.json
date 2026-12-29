@@ -1,0 +1,14 @@
+{
+ "frozen_at": "2026-12-30 00:31",
+ "frozen_simulator": "sglang_like",
+ "settings": {
+  "whole_node": true,
+  "keep_last": true,
+  "namespace": true,
+  "chunk": 4096
+ },
+ "reason": "On development traces (sizes 15,360 and 43,008 tokens, the 5 server runs finished at freeze time) it reproduced every request's cached-token count exactly. Without chunk boundaries it was off by -1.98 pp at 15,360 tokens: SGLang inserts each 4,096-token prefill chunk into the tree, so later evictions keep the earlier chunks.",
+ "held_out_results_seen": false,
+ "agentx_py_sha256": "b9e680396b716f4eeadfd65071e996bab174be3cfd891e1b33bdc2f5cc01769d",
+ "extra_check_declared": "After the main held-out runs, if time allows: one held-out run at 15,360 tokens with the server's chunked-prefill size changed to 2,048 (simulator chunk set to the same value, nothing else changed), to test that the chunk rule is general and not tuned to 4,096."
+}
