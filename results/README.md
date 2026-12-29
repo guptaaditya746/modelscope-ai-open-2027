@@ -3,6 +3,9 @@
 | File | What it holds |
 |---|---|
 | [replay.json](replay.json) | Synthetic cache replay: 40 runs (4 settings x 10 traces) for three policies. Not a model result. |
+| [recorded.json](recorded.json) · [recorded.md](recorded.md) | Second-use admission on recorded public traces: rule chosen on the conversation trace, frozen, then tested on the tool-agent trace at three cache sizes, with and without the 10,938 overlapping requests. |
+| [diagnostic.json](diagnostic.json) | Collision checks: the replay under relabelled block IDs, and a comparison with an independent reference simulator. |
+| [tenant.json](tenant.json) | Synthetic four-tenant replay: 40 runs (2 user counts x 10 seeds x 2 cache sizes) comparing LRU with the bounded second-use rule at its frozen horizon; also stores the earlier simulator's second-use hit rate on the same traffic. |
 | [demo.json](demo.json) | Output of the tiny made-up CPU demo. CI checks it still matches. |
 
 None of these is an official competition score. The main [README](../README.md) explains each result and its limits.

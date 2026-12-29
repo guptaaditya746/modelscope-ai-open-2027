@@ -70,11 +70,15 @@ The contest has a public task that matches this repo: [track 3.2, agentic traces
 
 ## Tried: worked
 
-No benchmark runs yet. Record the idea, score change, uncertainty and run link here.
+| Idea | Result | Evidence |
+|---|---|---|
+| Admit a block only on its second use, small synthetic caches | Better than LRU at 128 blocks (64 users: 15.48% vs 11.81% reused); ties or loses at 512 blocks. Made-up traffic only | [replay.json](../results/replay.json) |
 
 ## Tried: did not work (and why)
 
-No failed experiments recorded. Include failures and inconclusive comparisons with the evidence and next decision.
+| Idea | Result | Why |
+|---|---|---|
+| Second-use admission on a recorded tool-agent trace, setting frozen beforehand | +2.742 / +1.718 / +1.214 points at 128 / 512 / 2,048 blocks, but only +0.038 / -0.105 / -0.245 after removing 10,938 requests that matched the development trace. Passed 4 of 6 checks; LRU stays the default | The apparent gain came mostly from overlap between the two files ([recorded.md](../results/recorded.md), [diagnostic.json](../results/diagnostic.json)) |
 
 ## Controlled tenant replay
 
