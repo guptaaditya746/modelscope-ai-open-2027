@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "metrics": {
+    "one_block": {
+      "hits": 0,
+      "misses": 6
+    },
+    "two_blocks": {
+      "hits": 2,
+      "misses": 4
+    }
+  }
+}
