@@ -73,6 +73,7 @@ The contest has a public task that matches this repo: [track 3.2, agentic traces
 | Idea | Result | Evidence |
 |---|---|---|
 | Admit a block only on its second use, small synthetic caches | Better than LRU at 128 blocks (64 users: 15.48% vs 11.81% reused); ties or loses at 512 blocks. Made-up traffic only | [replay.json](../results/replay.json) |
+| To-try 1: run the contest loop once (AgentX trace, real SGLang server, simulator, one error number) | Passed. On 49 held-out traces the frozen LRU simulator matched the real SGLang 1.0.1 server at all 4 sizes: 0.00 pp error, every request identical, 3 server runs each (real hit rates 65.584% to 96.236%). Naive simulator: up to +24.565 pp. Scaled replay (1 block = 1 token), LRU only, one request at a time, first 100 traces | [agentx.json](../results/agentx.json), [findings](findings.md) |
 
 ## Tried: did not work (and why)
 
