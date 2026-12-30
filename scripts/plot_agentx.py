@@ -25,7 +25,7 @@ def main():
     res = json.loads(Path("results/agentx.json").read_text())
     group = "heldout" if "heldout" in res else "dev"
     sizes = res[group]["sizes"]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 6.4))
 
     # Left: one point per held-out trace and cache size, real (x) against SGLang-like simulator (y).
     for k, row in enumerate(sizes):
@@ -40,7 +40,7 @@ def main():
     ax1.set_ylim(0, 100)
     ax1.set_xlabel("Real SGLang hit rate per trace (%)")
     ax1.set_ylabel("Simulated hit rate per trace (%)")
-    ax1.set_title(f"{group} traces: SGLang-like simulator vs real server")
+    ax1.set_title(f"{'Held-out' if group == 'heldout' else 'Development'} traces: SGLang-like simulator vs real server")
     ax1.legend(title="cache size", fontsize=8, loc="upper left")
 
     # Right: signed error per cache size for each simulator, with the ±2 pp pass band.
@@ -50,17 +50,24 @@ def main():
         errs = [row["sims"][name]["error_pp"] for row in sizes]
         bars = ax2.bar([i + (j - 1.5) * width for i in x], errs, width, color=COLORS[name], label=LABELS[name])
         for b, e in zip(bars, errs):
+            if abs(e) < 0.005:
+                continue  # exact zeros are stated once in the title instead
             ax2.annotate(f"{e:+.2f}", (b.get_x() + b.get_width() / 2, e), ha="center",
                          va="bottom" if e >= 0 else "top", fontsize=7)
     ax2.axhspan(-2, 2, color="green", alpha=0.15)
     ax2.axhline(0, color="black", lw=0.8)
     ax2.set_yscale("symlog", linthresh=2)  # linear inside ±2 pp, log outside (naive errors are large)
+    ticks = [-3, -2, -1, 0, 1, 2, 5, 10, 25]
+    ax2.set_yticks(ticks)
+    ax2.set_yticklabels([f"{t:+d}" if t else "0" for t in ticks])
+    ax2.set_ylim(-4, 40)
     ax2.set_xticks(list(x))
     ax2.set_xticklabels([f"{pool(r)}\nreal {100 * r['real_mean']:.1f}%" for r in sizes])
     ax2.set_xlabel("Cache size in tokens (and real hit rate, mean of 3 server runs)")
     ax2.set_ylabel("Simulated minus real hit rate (pp)")
-    ax2.set_title("Error per cache size (green = within ±2 pp)")
-    ax2.legend(fontsize=8)
+    ax2.set_title("Error per cache size (green = within ±2 pp)\nfrozen simulator: 0.00 pp at every size (no bar)",
+                  fontsize=10)
+    ax2.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2)
     fig.suptitle("AgentX Weka traces (first 100, scaled: 1 block = 1 token), Qwen2.5-0.5B on SGLang 1.0.1, LRU",
                  fontsize=11)
     fig.tight_layout()
