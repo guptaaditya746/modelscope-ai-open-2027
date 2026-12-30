@@ -36,44 +36,54 @@ def per_trace(rows, cached):
 
 
 def analyse(group, rows, plan, runs):
+    """One row per planned size. Each server run is compared with the simulators run at that
+    run's own pool size (SGLang may give a smaller pool than requested when GPU memory is short)."""
     out = []
+    cache = {}
     for s, size in enumerate(plan["sizes_tokens"]):
         reps = [json.loads(p.read_text()) for p in sorted(runs.glob(f"{group}_s{s}_r[0-9].json"))]
         if not reps:
             continue
-        caps = {r["server_max_total_tokens"] for r in reps}
-        if len(caps) != 1:
-            raise RuntimeError("server pool size differs between repeats")
-        cap = caps.pop()
         prompt = reps[0]["prompt"]
-        if prompt != [len(r["blocks"]) for r in rows]:
+        if any(r["prompt"] != [len(x["blocks"]) for x in rows] for r in reps):
             raise RuntimeError("run does not match the request order")
+        caps = [r["server_max_total_tokens"] for r in reps]
         real = [r["hit_rate"] for r in reps]
         real_mean = statistics.mean(real)
         same = sum(all(rep["cached"][i] == reps[0]["cached"][i] for rep in reps) for i in range(len(rows)))
-        row = dict(size_index=s, size_tokens_requested=size, server_pool_tokens=cap, repeats=len(reps),
+        row = dict(size_index=s, size_tokens_requested=size, server_pool_tokens=caps, repeats=len(reps),
                    real_hit_rate=real, real_mean=real_mean, real_spread_pp=100 * (max(real) - min(real)),
                    requests_identical_across_repeats=same / len(rows),
                    replay_seconds=[r["replay_s"] for r in reps], startup_seconds=[r["startup_s"] for r in reps],
-                   server_gpu_mib=[r.get("server_gpu_mib") for r in reps], gpu=reps[0].get("gpu"),
-                   real_per_trace=per_trace(rows, reps[0]["cached"]), sims={})
+                   server_gpu_mib=[r.get("server_gpu_mib") for r in reps], gpu=reps[0].get("gpu"), sims={})
         real_trace_reps = [per_trace(rows, rep["cached"]) for rep in reps]
         row["real_per_trace_mean"] = {t: statistics.mean(x[t] for x in real_trace_reps) for t in real_trace_reps[0]}
         for name, kw in SIMS.items():
             t0 = time.time()
-            sim = replay(rows, cap, **kw)
-            hr = sum(sim) / sum(prompt)
-            exact = sum(a == b for a, b in zip(sim, reps[0]["cached"]))
-            first = next((i for i, (a, b) in enumerate(zip(sim, reps[0]["cached"])) if a != b), None)
+            per_rep = []
+            for rep, cap in zip(reps, caps):
+                if (name, cap) not in cache:
+                    cache[name, cap] = replay(rows, cap, **kw)
+                sim = cache[name, cap]
+                first = next((i for i, (a, b) in enumerate(zip(sim, rep["cached"])) if a != b), None)
+                per_rep.append(dict(
+                    pool=cap, hit_rate=sum(sim) / sum(prompt), real=rep["hit_rate"],
+                    error_pp=100 * (sum(sim) / sum(prompt) - rep["hit_rate"]),
+                    requests_exact=sum(a == b for a, b in zip(sim, rep["cached"])) / len(rows),
+                    first_mismatch=None if first is None else dict(
+                        request_index=first, trace_position=rows[first]["pos"], prompt=prompt[first],
+                        sim_cached=sim[first], real_cached=rep["cached"][first]),
+                    per_trace=per_trace(rows, sim)))
+            hr = statistics.mean(r["hit_rate"] for r in per_rep)
+            traces_ = per_rep[0]["per_trace"]
             row["sims"][name] = dict(
                 hit_rate=hr, error_pp=100 * (hr - real_mean), abs_error_pp=100 * abs(hr - real_mean),
-                requests_exact=exact / len(rows), first_mismatch_request=first,
-                first_mismatch=None if first is None else dict(
-                    trace_position=rows[first]["pos"], prompt=prompt[first],
-                    sim_cached=sim[first], real_cached=reps[0]["cached"][first]),
-                per_trace=per_trace(rows, sim), seconds=round(time.time() - t0, 1))
+                requests_exact=statistics.mean(r["requests_exact"] for r in per_rep),
+                per_repeat=[{k: v for k, v in r.items() if k != "per_trace"} for r in per_rep],
+                per_trace={t: statistics.mean(r["per_trace"][t] for r in per_rep) for t in traces_},
+                seconds=round(time.time() - t0, 1))
         out.append(row)
-        print(group, s, cap, "real", [round(100 * x, 3) for x in real],
+        print(group, s, caps, "real", [round(100 * x, 3) for x in real],
               {k: round(v["error_pp"], 3) for k, v in row["sims"].items()},
               {k: round(v["requests_exact"], 4) for k, v in row["sims"].items()}, flush=True)
     summary = {}
