@@ -1,0 +1,20 @@
+{
+ "group": "heldout",
+ "server_pool_tokens": 15360,
+ "chunked_prefill_size": 2048,
+ "real_hit_rate": 0.6655320507971727,
+ "replay_seconds": 299.9,
+ "gpu": "NVIDIA A100-SXM4-40GB, 40960 MiB",
+ "sims": {
+  "sglang_like_chunk2048": {
+   "hit_rate": 0.6655320507971727,
+   "error_pp": 0.0,
+   "requests_exact": 1.0
+  },
+  "sglang_like_chunk4096": {
+   "hit_rate": 0.6558428234845874,
+   "error_pp": -0.9689227312585258,
+   "requests_exact": 0.9891865323175227
+  }
+ }
+}
